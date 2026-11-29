@@ -117,9 +117,10 @@
       <div class="chart-head">
         <div class="legend" id="legend"></div>
         <div class="seg" id="range">
-          <button data-r="21">1M</button><button data-r="63">3M</button>
-          <button data-r="126">6M</button><button data-r="live">Live</button>
-          <button data-r="all" class="on">All</button>
+          <button data-r="5">1W</button><button data-r="21">1M</button>
+          <button data-r="63">3M</button><button data-r="126">6M</button>
+          <button data-r="252">1Y</button><button data-r="756">3Y</button>
+          <button data-r="all" class="on">5Y</button><button data-r="live">Live</button>
         </div>
       </div>
       <div id="chart"><svg id="svg"></svg><div id="tip"></div></div>
@@ -152,7 +153,7 @@
 
   <footer>
     <p id="method"></p>
-    <p>For fun and learning only. Not real trades, not investment advice. Backtests use today's S&amp;P 500 member list, which flatters past results (survivorship bias).</p>
+    <p>For fun and learning only. Not real trades, not investment advice. Backtests use today's S&amp;P 500 member list, which flatters past results (survivorship bias), and the further back the replay goes, the bigger that effect gets.</p>
   </footer>
 </main>
 
@@ -244,7 +245,7 @@ function chart() {
   for (let k = 0; k < ticks; k++) {
     const i = Math.round(k * (n - 1) / (ticks - 1 || 1));
     const d = new Date(dates[i] + "T12:00:00");
-    const lab = d.toLocaleDateString("en-US", n > 140 ? { month: "short", year: "2-digit" } : { month: "short", day: "numeric" });
+    const lab = d.toLocaleDateString("en-US", n > 500 ? { year: "numeric" } : n > 140 ? { month: "short", year: "2-digit" } : { month: "short", day: "numeric" });
     g += `<text x="${X(i)}" y="${H - 8}" fill="#6e6e73" font-size="11" text-anchor="${k === 0 ? "start" : k === ticks - 1 ? "end" : "middle"}">${lab}</text>`;
   }
   // lines (benchmark first so it sits underneath)
@@ -293,7 +294,7 @@ function detail() {
     cell("Up days", (st.up_days * 100).toFixed(0) + "%") +
     cell("Trades", s.n_trades.toLocaleString()) +
     cell("Costs paid", usd(s.costs), s.costs > 0 ? "down" : "") +
-    cell("Cash", usd(Math.abs(s.cash) < .005 ? 0 : s.cash));
+    cell("Per year (CAGR)", pct(st.cagr), cls(st.cagr));
   $("dNext").innerHTML = s.next_targets ? s.next_targets.map(t => `<span>${t}</span>`).join("")
     : '<span style="font-family:var(--font)">No change: holding current positions</span>';
   $("dHold").innerHTML = s.holdings.map(h =>

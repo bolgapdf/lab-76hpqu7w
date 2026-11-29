@@ -33,7 +33,7 @@ OUT_JSON = ROOT / "docs" / "data.json"
 
 START_CAPITAL = 1000.0
 COST_BPS = 5               # 0.05% per side, covers spread + slippage
-BACKTEST_START = "2025-12-01"
+BACKTEST_START = "2021-12-01"
 LIVE_START = "2026-11-30"  # first day the dashboard counts as "live"
 SIGNAL_PAD_DAYS = 140      # calendar days of history before start, for lookbacks
 BENCHMARK = "SPY"
@@ -225,8 +225,11 @@ def stats(equity: list[float], dates, live_start: str) -> dict:
     live_ret = None
     if len(live) and len(live_base):
         live_ret = live.iloc[-1] / live_base.iloc[-1] - 1
+    years = max((e.index[-1] - e.index[0]).days / 365.25, 1 / 365.25)
+    cagr = (e.iloc[-1] / START_CAPITAL) ** (1 / years) - 1
     return dict(
         value=round(e.iloc[-1], 2),
+        cagr=round(float(cagr), 5),
         total_ret=round(e.iloc[-1] / START_CAPITAL - 1, 5),
         day_ret=round(rets.iloc[-1], 5) if len(rets) else 0.0,
         max_dd=round(float(dd), 5),
