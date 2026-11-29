@@ -6,6 +6,9 @@ on:
     # GitHub cron can run 5-30 min late; that's fine.
     - cron: "15 22 * * 1-5"
   workflow_dispatch: {}   # "Run workflow" button for manual runs
+  push:                   # redeploy when you push changes to the code or page
+    branches: [main]
+    paths: ["sim.py", "docs/index.html", "requirements.txt", ".github/workflows/**"]
 
 permissions:
   contents: write
